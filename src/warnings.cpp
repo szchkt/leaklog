@@ -34,20 +34,27 @@ static const QUuid warnings_namespace("70811249-9951-4bdb-a8c3-5df917746843");
 // These factors apply only to inspection scheduling. CO2 reports and filters use GWP.
 static double inspectionChargeFactor(const QString &refrigerant)
 {
+    // EU 2024/573, Article 5: each pair of thresholds has the same ratio
+    // (5,000 kg CO2e per kg of Annex II, Section 1 gases), including the hermetic minimum.
+    // For a fixed blend, list its Annex II mass fraction f only if 5000 * f exceeds
+    // the Annex I kg CO2e per kg of blend. Otherwise the CO2 branch governs (e.g. R448A).
+    // This lets us select one branch without evaluating both annexes at runtime.
     static const QHash<QString, double> factors = {
         {"R1233zd", 1.00},
         {"R1234yf", 1.00},
         {"R1234ze", 1.00},
         {"R1336mzz(E)", 1.00},
+        {"R1336mzz(Z)", 1.00},
         {"R450A", 0.58},
         {"R452B", 0.26},
-        {"R454A", 0.56},
-        {"R454B", 0.31},
-        {"R454C", 0.79},
-        {"R455A", 0.75},
-        {"R474A", 0.77},
+        {"R454A", 0.65},
+        {"R454B", 0.311},
+        {"R454C", 0.785},
+        {"R455A", 0.755},
+        {"R474A", 1.00},
         {"R513A", 0.56},
-        {"R515B", 0.92}
+        {"R514A", 0.747},
+        {"R515B", 0.911}
     };
     return factors.value(refrigerant);
 }
