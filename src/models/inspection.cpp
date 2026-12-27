@@ -205,7 +205,7 @@ void Inspection::initEditDialogue(EditDialogueWidgets *md)
     }
 
     Variables query(QSqlDatabase(), m_scope);
-    query.initEditDialogueWidgets(md, values(), this, date_edit->variantValue().toDateTime(), cb_repair);
+    query.initEditDialogueWidgets(md, values(), this, date_edit->dateTime(), cb_repair);
 }
 
 Customer Inspection::customer()

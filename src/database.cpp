@@ -2181,12 +2181,14 @@ void MainWindow::duplicateInspection()
     if (!isOperationPermitted("add_inspection")) { return; }
     Inspection record(m_tab->selectedInspectionUUID());
     record.duplicate();
+    record.resetValue("arno");
     Customer customer(m_tab->selectedCustomerUUID());
     QString company_name = customer.companyName();
     UndoCommand command(m_undo_stack, tr("Duplicate inspection %1 (%2, circuit %3)")
                         .arg(m_settings.formatDateTime(record.date()))
                         .arg(company_name.isEmpty() ? customer.companyID() : company_name)
                         .arg(record.circuit().circuitID()));
+    record.resetValue("date");
     EditInspectionDialogue md(&record, m_undo_stack, this, m_tab->selectedInspectionUUID());
     if (md.exec() == QDialog::Accepted) {
         setDatabaseModified(true);
@@ -2402,6 +2404,7 @@ void MainWindow::duplicateRepair()
     if (!isOperationPermitted("add_repair")) { return; }
     Repair record(m_tab->selectedRepairUUID());
     record.duplicate();
+    record.resetValue("arno");
     if (!record.customerUUID().isEmpty()) {
         record.setCustomerUUID(record.customerUUID());
     }
@@ -2409,6 +2412,7 @@ void MainWindow::duplicateRepair()
     UndoCommand command(m_undo_stack, tr("Duplicate repair %1%2")
                         .arg(m_settings.formatDateTime(record.date()))
                         .arg(company_name.isEmpty() ? "" : QString(" (%1)").arg(company_name)));
+    record.resetValue("date");
     EditDialogue md(&record, m_undo_stack, this);
     if (md.exec() == QDialog::Accepted) {
         setDatabaseModified(true);
