@@ -68,6 +68,7 @@ QString TableView::renderHTML(bool)
     ListOfVariantMaps circuits = circuits_query.listAll("*, " + circuitRefrigerantAmountQuery());
 
     Table table(table_uuid);
+    const QString stamp = writeServiceCompanyOrInspectorStamp();
 
     int c = 0;
     foreach (const QVariantMap &circuit, circuits) {
@@ -226,11 +227,10 @@ QString TableView::renderHTML(bool)
                 out << "</table>";
             }
         }
+        out << stamp;
         if (c < circuits.count())
             out << "<div style=\"page-break-after: always;\"><br /></div>";
     }
-
-    out << writeServiceCompanyOrInspectorStamp();
 
     QString colours = !settings->isPrinterFriendlyVersionChecked() ? "<link href=\"colours.css\" rel=\"stylesheet\" type=\"text/css\" />" : "";
     return viewTemplate("table").arg(colours).arg(html);
