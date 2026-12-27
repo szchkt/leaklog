@@ -377,7 +377,8 @@ void ToolBarStack::viewChanged(View::ViewID view)
 
 void ToolBarStack::toggleCO2Equivalent()
 {
-    chb_min_5tCO2->setVisible(_view == View::OperatorReport && chb_CO2_equivalent->isChecked());
+    chb_min_5tCO2->setVisible(_view == View::Customers || _view == View::Circuits ||
+                             (_view == View::OperatorReport && chb_CO2_equivalent->isChecked()));
     chb_min_3kg->setVisible(_view == View::OperatorReport && !chb_CO2_equivalent->isChecked());
 }
 

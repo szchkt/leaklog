@@ -40,6 +40,7 @@ public:
 
     static void initWarnings(ListOfVariantMaps *, int, const QString &id = QString(), bool = false, bool = false, int = 0);
 
+    static double minimumInspectionCO2EquivalentKg(bool hermetic) { return hermetic ? 10000.0 : 5000.0; }
     static int circuitInspectionInterval(const QString &refrigerant, double refrigerant_amount, bool CO2_equivalent, bool hermetic, bool leak_detector, int interval = 0);
 
 protected:

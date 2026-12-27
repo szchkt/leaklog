@@ -116,7 +116,7 @@ HTMLDiv *CircuitsView::writeCircuitsTable(const QString &customer_uuid, const QS
     }
     QString circuits_query_select = "circuits.*, (SELECT uuid FROM inspections"
         " WHERE inspections.circuit_uuid = circuits.uuid ORDER BY date DESC LIMIT 1) AS last_inspection_uuid, (SELECT date FROM inspections"
-        " WHERE inspections.circuit_uuid = circuits.uuid ORDER BY date DESC LIMIT 1) AS last_inspection_date, " + circuitRefrigerantAmountQuery();
+        " WHERE inspections.circuit_uuid = circuits.uuid ORDER BY date DESC LIMIT 1) AS last_inspection_date";
     if (all_customers)
         circuits_query_select += ", customers.id AS customer_id, customers.company AS customer_company";
     QString order_by = settings->mainWindowSettings().orderByForView(LinkParser::Customer);
@@ -131,8 +131,12 @@ HTMLDiv *CircuitsView::writeCircuitsTable(const QString &customer_uuid, const QS
     order_by = settings->appendDefaultOrderToColumn(order_by);
     if (all_customers)
         order_by.prepend("customers.company ASC, customers.id ASC, ");
-    ListOfVariantMaps circuits = circuits_query.listAll(circuits_query_select,
-                                                        all_circuits ? order_by : QString());
+    ListOfVariantMaps circuits;
+    if (all_circuits && settings->toolBarStack()->isMin5tCO2EquivalentChecked())
+        circuits = circuitsMeetingCO2Threshold(circuits_query, circuits_query_select, order_by);
+    else
+        circuits = circuits_query.listAll(circuits_query_select + ", " + circuitRefrigerantAmountQuery(),
+                                          all_circuits ? order_by : QString());
 
     if (columns.notes && (circuits.isEmpty() || circuits.first().value("notes").toString().isEmpty()))
         columns.notes = false;

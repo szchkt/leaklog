@@ -20,8 +20,10 @@
 #ifndef CUSTOMERSVIEW_H
 #define CUSTOMERSVIEW_H
 
+#include "defs.h"
 #include "view.h"
 
+class MTQuery;
 class MTTextStream;
 class HTMLTable;
 
@@ -37,6 +39,7 @@ public:
     QString title() const;
 
 protected:
+    static ListOfVariantMaps circuitsMeetingCO2Threshold(MTQuery query, const QString &fields, const QString &order_by = QString());
     void writeCustomersTable(MTTextStream &out, const QString &customer_uuid = QString());
     HTMLTable *writeCustomersTable(const QString &customer_uuid, HTMLTable *table = NULL);
     HTMLTable *customerContactPersons(const QString &customer_uuid, HTMLTable *table = NULL);

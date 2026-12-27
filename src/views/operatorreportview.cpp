@@ -25,6 +25,7 @@
 #include "viewtabsettings.h"
 #include "mainwindowsettings.h"
 #include "toolbarstack.h"
+#include "warnings.h"
 #include "htmlbuilder.h"
 
 #include <QDate>
@@ -195,7 +196,7 @@ QString OperatorReportView::renderHTML(bool)
         double GWP = refrigerantGWP(refrigerant);
         if (min_5tCO2) {
             bool hermetic = circuits.boolValue("hermetic");
-            if (CO2_equivalent ? (qMax(refrigerant_amount_begin, refrigerant_amount_end) * GWP < (hermetic ? 10000.0 : 5000.0))
+            if (CO2_equivalent ? (qMax(refrigerant_amount_begin, refrigerant_amount_end) * GWP < Warnings::minimumInspectionCO2EquivalentKg(hermetic))
                                : (qMax(refrigerant_amount_begin, refrigerant_amount_end) < (hermetic ? 6.0 : 3.0)))
                 continue;
         }

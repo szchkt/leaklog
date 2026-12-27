@@ -25,8 +25,11 @@
 #include "viewtabsettings.h"
 #include "mainwindowsettings.h"
 #include "toolbarstack.h"
+#include "warnings.h"
 #include "htmlbuilder.h"
 
+#include <QHash>
+#include <QSet>
 #include <QUuid>
 
 using namespace Global;
@@ -64,6 +67,22 @@ void CustomersView::writeCustomersTable(MTTextStream &out, const QString &custom
     delete table;
 }
 
+ListOfVariantMaps CustomersView::circuitsMeetingCO2Threshold(MTQuery query, const QString &fields, const QString &order_by)
+{
+    query.setPredicate(QString("COALESCE(circuits.disused, 0) = %1").arg(Circuit::Commissioned));
+    // Finish reading circuits before refrigerantGWP queries the database for custom refrigerants.
+    ListOfVariantMaps circuits = query.listAll(fields + ", " + circuitRefrigerantAmountQuery(), order_by);
+    QHash<QString, double> gwps;
+    circuits.removeIf([&gwps](const QVariantMap &circuit) {
+        QString refrigerant = circuit.value("refrigerant").toString();
+        if (!gwps.contains(refrigerant))
+            gwps.insert(refrigerant, refrigerantGWP(refrigerant));
+        double co2_kg = circuit.value("refrigerant_amount").toDouble() * gwps.value(refrigerant);
+        return co2_kg < Warnings::minimumInspectionCO2EquivalentKg(circuit.value("hermetic").toInt());
+    });
+    return circuits;
+}
+
 HTMLTable *CustomersView::writeCustomersTable(const QString &customer_uuid, HTMLTable *table)
 {
     bool disable_hiding_details = settings->currentView() == View::AssemblyRecordDetails;
@@ -72,12 +91,21 @@ HTMLTable *CustomersView::writeCustomersTable(const QString &customer_uuid, HTML
     bool show_owner = settings->isShowOwnerChecked() && !disable_hiding_details;
     bool show_notes = settings->isShowNotesChecked() && !customer_uuid.isEmpty();
 
+    bool min_5tCO2 = customer_uuid.isEmpty() && settings->toolBarStack()->isMin5tCO2EquivalentChecked();
+    QSet<QString> matching_customers;
     MTQuery all_customers = Customer::query();
     if (!customer_uuid.isEmpty()) {
         all_customers.parents().insert("uuid", customer_uuid);
     } else {
         QString service_company_uuid = settings->filterServiceCompanyUUID();
-        if (!QUuid(service_company_uuid).isNull()) {
+        if (min_5tCO2) {
+            MTQuery circuits_query = Circuit::query();
+            if (!QUuid(service_company_uuid).isNull())
+                circuits_query.parents().insert("service_company_uuid", service_company_uuid);
+            const auto circuits = circuitsMeetingCO2Threshold(circuits_query, "customer_uuid, refrigerant, hermetic");
+            for (const QVariantMap &circuit : circuits)
+                matching_customers.insert(circuit.value("customer_uuid").toString());
+        } else if (!QUuid(service_company_uuid).isNull()) {
             all_customers.addJoin(QString("JOIN (SELECT customer_uuid, COUNT(uuid) AS serviced_circuit_count FROM circuits WHERE service_company_uuid = '%1' GROUP BY customer_uuid) AS serviced_circuits ON customers.uuid = serviced_circuits.customer_uuid AND serviced_circuit_count > 0").arg(service_company_uuid));
         }
         if (!settings->toolBarStack()->isFilterEmpty()) {
@@ -163,6 +191,8 @@ HTMLTable *CustomersView::writeCustomersTable(const QString &customer_uuid, HTML
         QString highlighted_uuid = settings->selectedCustomerUUID();
         for (int i = 0; i < list.count(); ++i) {
             QString uuid = list.at(i).value("uuid").toString();
+            if (min_5tCO2 && !matching_customers.contains(uuid))
+                continue;
             QString row_attrs;
             if (customer_uuid.isEmpty()) {
                 row_attrs = QString("id=\"%1\" onclick=\"window.location = '%1'\" style=\"cursor: pointer;\"").arg("customer:" + uuid);

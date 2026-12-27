@@ -438,7 +438,7 @@ int Warnings::circuitInspectionInterval(const QString &refrigerant, double refri
             result = leak_detector ? 182 : 91;
         } else if (refrigerant_amount >= 50000.0) {
             result = leak_detector ? 365 : 182;
-        } else if (refrigerant_amount >= (hermetic ? 10000.0 : 5000.0)) {
+        } else if (refrigerant_amount >= minimumInspectionCO2EquivalentKg(hermetic)) {
             result = leak_detector ? 730 : 365;
         }
     } else {

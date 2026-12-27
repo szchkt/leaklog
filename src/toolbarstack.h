@@ -62,7 +62,7 @@ public:
     bool isShowCircuitNameChecked() const { return chb_show_circuit_name->isChecked(); }
 
     bool isCO2EquivalentChecked() const { return chb_CO2_equivalent->isChecked(); }
-    bool isMin5tCO2EquivalentChecked() const { return chb_CO2_equivalent->isChecked() ? chb_min_5tCO2->isChecked() : chb_min_3kg->isChecked(); }
+    bool isMin5tCO2EquivalentChecked() const { return chb_min_5tCO2->isChecked(); }
 
     bool isServiceCompanySelected() const { return !cb_service_company->currentData().isNull(); }
     QString selectedServiceCompanyUUID() const { return cb_service_company->currentData().toString(); }
