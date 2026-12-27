@@ -957,18 +957,21 @@ double Global::refrigerantGWP(const QString &refrigerant)
     static QMap<QString, double> GWP;
     if (GWP.isEmpty()) {
         GWP.insert("C4F8", 8700);
-        GWP.insert("NH3", 0);
+        GWP.insert("FK-5-1-12", 1);
         GWP.insert("PFC-1102", 4904);
         GWP.insert("R11", 4600);
         GWP.insert("R1150", 3);
         GWP.insert("R12", 10600);
         GWP.insert("R123", 120);
         GWP.insert("R1233zd", 1);
-        GWP.insert("R1234yf", 4);
+        GWP.insert("R1234yf", 0.501);
         GWP.insert("R1234ze", 7);
         GWP.insert("R124", 620);
         GWP.insert("R125", 3500);
         GWP.insert("R1270", 2);
+        GWP.insert("R13", 16200); // Regulation (EU) 2024/590, Annex I
+        GWP.insert("R1336mzz(E)", 17.9);
+        GWP.insert("R1336mzz(Z)", 2.08);
         GWP.insert("R134", 1100);
         GWP.insert("R134a", 1430);
         GWP.insert("R141b", 700);
@@ -977,6 +980,7 @@ double Global::refrigerantGWP(const QString &refrigerant)
         GWP.insert("R152", 53);
         GWP.insert("R152a", 124);
         GWP.insert("R161", 12);
+        GWP.insert("R170", 0.437);
         GWP.insert("R22", 1700);
         GWP.insert("R227ea", 3220);
         GWP.insert("R23", 14800);
@@ -1033,15 +1037,19 @@ double Global::refrigerantGWP(const QString &refrigerant)
         GWP.insert("R434A", 3245);
         GWP.insert("R437A", 1805);
         GWP.insert("R438", 2265);
+        GWP.insert("R438A", 2265);
         GWP.insert("R442A", 1888);
         GWP.insert("R448A", 1273);
         GWP.insert("R449A", 1397);
         GWP.insert("R450A", 547);
         GWP.insert("R452A", 2141);
         GWP.insert("R452B", 698);
+        GWP.insert("R454A", 237);
         GWP.insert("R454B", 466);
         GWP.insert("R454C", 148);
         GWP.insert("R455A", 146);
+        GWP.insert("R474A", 1); // Rounded GWP100 in the German Environment Agency's EU 2024/573 table
+        GWP.insert("R50", 27.9);
         GWP.insert("R500", 7850);
         GWP.insert("R501", 3920);
         GWP.insert("R502", 4510);
@@ -1051,7 +1059,9 @@ double Global::refrigerantGWP(const QString &refrigerant)
         GWP.insert("R508B", 13396);
         GWP.insert("R513A", 631);
         GWP.insert("R514A", 2);
+        GWP.insert("R515B", 288);
         GWP.insert("R600a", 4);
+        GWP.insert("R601a", 1);
         GWP.insert("R717", 0);
         GWP.insert("R723", 8);
         GWP.insert("R744", 1);
@@ -1083,13 +1093,16 @@ QStringList Global::listRefrigerants(bool in_store_only, bool include_user_refri
     QStringList refrigerants;
     refrigerants
         << "C4F8"
+        << "FK-5-1-12"
         << "PFC-1102"
         << "R11"
         << "R12"
+        << "R13"
         << "R22"
         << "R23"
         << "R32"
         << "R41"
+        << "R50"
         << "R123"
         << "R124"
         << "R125"
@@ -1102,6 +1115,7 @@ QStringList Global::listRefrigerants(bool in_store_only, bool include_user_refri
         << "R152"
         << "R152a"
         << "R161"
+        << "R170"
         << "R227ea"
         << "R236cb"
         << "R236ea"
@@ -1160,9 +1174,11 @@ QStringList Global::listRefrigerants(bool in_store_only, bool include_user_refri
         << "R450A"
         << "R452A"
         << "R452B"
+        << "R454A"
         << "R454B"
         << "R454C"
         << "R455A"
+        << "R474A"
         << "R500"
         << "R501"
         << "R502"
@@ -1172,7 +1188,9 @@ QStringList Global::listRefrigerants(bool in_store_only, bool include_user_refri
         << "R508B"
         << "R513A"
         << "R514A"
+        << "R515B"
         << "R600a"
+        << "R601a"
         << "R717"
         << "R723"
         << "R744"
@@ -1180,6 +1198,8 @@ QStringList Global::listRefrigerants(bool in_store_only, bool include_user_refri
         << "R1233zd"
         << "R1234yf"
         << "R1234ze"
+        << "R1336mzz(E)"
+        << "R1336mzz(Z)"
         << "SF6";
 
     if (include_user_refrigerants) {

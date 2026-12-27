@@ -23,11 +23,39 @@
 
 #include <QSqlRecord>
 #include <QApplication>
+#include <QHash>
+#include <QSet>
 #include <QUuid>
 
 using namespace Global;
 
 static const QUuid warnings_namespace("70811249-9951-4bdb-a8c3-5df917746843");
+
+// These factors apply only to inspection scheduling. CO2 reports and filters use GWP.
+static double inspectionChargeFactor(const QString &refrigerant)
+{
+    static const QHash<QString, double> factors = {
+        {"R1233zd", 1.00},
+        {"R1234yf", 1.00},
+        {"R1234ze", 1.00},
+        {"R1336mzz(E)", 1.00},
+        {"R450A", 0.58},
+        {"R452B", 0.26},
+        {"R454A", 0.56},
+        {"R454B", 0.31},
+        {"R454C", 0.79},
+        {"R455A", 0.75},
+        {"R474A", 0.77},
+        {"R513A", 0.56},
+        {"R515B", 0.92}
+    };
+    return factors.value(refrigerant);
+}
+
+static int effectiveInspectionInterval(int automatic, int manual)
+{
+    return !automatic || (manual && manual < automatic) ? manual : automatic;
+}
 
 QString Warnings::predefinedUUID(int id)
 {
@@ -39,23 +67,66 @@ bool Warnings::isPredefined(const QString &uuid)
     return QUuid(uuid).version() == QUuid::Sha1;
 }
 
+bool Warnings::isInspectionIntervalWarning(const QString &uuid)
+{
+    static const QSet<QString> inspection_interval_warnings = QSet<QString>()
+        << predefinedUUID(1200)
+        << predefinedUUID(1202)
+        << predefinedUUID(1204)
+        << predefinedUUID(1205)
+        << predefinedUUID(1206)
+        << predefinedUUID(1207)
+        << predefinedUUID(1210)
+        << predefinedUUID(1211)
+        << predefinedUUID(1212)
+        << predefinedUUID(1213);
+
+    return inspection_interval_warnings.contains(uuid);
+}
+
 Warnings::Warnings(bool CO2_equivalent, bool enabled_only, QVariantMap circuit_attributes, int scope):
     MTSqlQueryResultBase<QString>(),
     CO2_equivalent(CO2_equivalent),
     enabled_only(enabled_only),
-    m_scope(scope)
+    m_scope(scope),
+    m_adjusted_kg(inspectionChargeFactor(circuit_attributes.value("refrigerant").toString()) > 0)
 {
     QStringList query_where;
     if (scope > 0) query_where << QString("scope = %1").arg(scope);
     if (enabled_only) query_where << "enabled = 1";
     if (exec(QString("SELECT uuid, enabled, name, description, delay FROM warnings%1").arg(query_where.count() ? (" WHERE " + query_where.join(" AND ")) : ""))
         && !circuit_attributes.isEmpty()) {
-        double GWP = refrigerantGWP(circuit_attributes.value("refrigerant").toString());
+        const QString refrigerant = circuit_attributes.value("refrigerant").toString();
+        const double amount = circuit_attributes.value("refrigerant_amount").toDouble();
+        const double GWP = refrigerantGWP(refrigerant);
         circuit_attributes.insert("gwp", GWP);
-        circuit_attributes.insert("co2_equivalent", GWP * circuit_attributes.value("refrigerant_amount").toDouble() / 1000.0);
+        circuit_attributes.insert("co2_equivalent", GWP * amount / 1000.0);
+
+        const int manual_interval = circuit_attributes.value("inspection_interval").toInt();
+        int automatic_interval = 0;
+        if (m_adjusted_kg) {
+            automatic_interval = circuitInspectionInterval(refrigerant, amount, CO2_equivalent,
+                                                           circuit_attributes.value("hermetic").toInt(),
+                                                           circuit_attributes.value("leak_detector").toInt());
+        }
 
         for (int i = 0; i < result()->count(); ++i) {
             QString id = result()->at(i).value("uuid").toString();
+            if (isInspectionIntervalWarning(id)) {
+                const int delay = result()->at(i).value("delay").toInt();
+                if (m_adjusted_kg) {
+                    // Match the enabled reminder by interval, bypassing its CO2 conditions.
+                    // A manual schedule below the threshold uses the annual reminder setting.
+                    const int reminder = automatic_interval ? automatic_interval : 365;
+                    if (delay != reminder || (!automatic_interval && !manual_interval)) {
+                        result()->removeAt(i--);
+                    } else {
+                        (*result())[i].insert("delay", effectiveInspectionInterval(automatic_interval, manual_interval));
+                    }
+                    continue;
+                }
+                (*result())[i].insert("delay", effectiveInspectionInterval(delay, manual_interval));
+            }
             bool skip = false;
             WarningFilters warning_filters(id, CO2_equivalent);
             while (warning_filters.next()) {
@@ -113,7 +184,7 @@ void Warnings::saveResult()
     int n = query()->record().count();
     *pos() = -1;
     result()->clear();
-    initWarnings(result(), 0, QString(), CO2_equivalent, enabled_only, m_scope);
+    initWarnings(result(), 0, QString(), CO2_equivalent, enabled_only, m_scope, m_adjusted_kg);
     QVariantMap row;
     while (query()->next()) {
         if (isPredefined(query()->value(0).toString()))
@@ -126,7 +197,7 @@ void Warnings::saveResult()
     }
 }
 
-void Warnings::initWarnings(ListOfVariantMaps *map, int type, const QString &id, bool CO2_equivalent, bool enabled_only, int scope)
+void Warnings::initWarnings(ListOfVariantMaps *map, int type, const QString &id, bool CO2_equivalent, bool enabled_only, int scope, bool adjusted_kg)
 {
     QString w;
     if (scope == 0 || (scope & Variable::Inspection)) {
@@ -323,7 +394,7 @@ void Warnings::initWarnings(ListOfVariantMaps *map, int type, const QString &id,
             }
         }
 
-        if (CO2_equivalent) {
+        if (CO2_equivalent || adjusted_kg) {
             w = predefinedUUID(1210);
             if (id.isEmpty() || id == w) {
                 if (type == 0) {
@@ -429,18 +500,26 @@ void Warnings::initWarnings(ListOfVariantMaps *map, int type, const QString &id,
     }
 }
 
+static int inspectionIntervalForCharge(double amount, double minimum, double semiannual, double quarterly, bool leak_detector)
+{
+    if (amount >= quarterly)
+        return leak_detector ? 182 : 91;
+    if (amount >= semiannual)
+        return leak_detector ? 365 : 182;
+    if (amount >= minimum)
+        return leak_detector ? 730 : 365;
+    return 0;
+}
+
 int Warnings::circuitInspectionInterval(const QString &refrigerant, double refrigerant_amount, bool CO2_equivalent, bool hermetic, bool leak_detector, int interval)
 {
     int result = 0;
-    if (CO2_equivalent) {
-        refrigerant_amount *= refrigerantGWP(refrigerant);
-        if (refrigerant_amount >= 500000.0) {
-            result = leak_detector ? 182 : 91;
-        } else if (refrigerant_amount >= 50000.0) {
-            result = leak_detector ? 365 : 182;
-        } else if (refrigerant_amount >= minimumInspectionCO2EquivalentKg(hermetic)) {
-            result = leak_detector ? 730 : 365;
-        }
+    const double factor = inspectionChargeFactor(refrigerant);
+    if (factor > 0) {
+        result = inspectionIntervalForCharge(refrigerant_amount * factor, hermetic ? 2.0 : 1.0, 10.0, 100.0, leak_detector);
+    } else if (CO2_equivalent) {
+        result = inspectionIntervalForCharge(refrigerant_amount * refrigerantGWP(refrigerant),
+                                             minimumInspectionCO2EquivalentKg(hermetic), 50000.0, 500000.0, leak_detector);
     } else {
         if (refrigerant_amount >= 300.0) {
             result = leak_detector ? 182 : 91;
@@ -450,9 +529,7 @@ int Warnings::circuitInspectionInterval(const QString &refrigerant, double refri
             result = 365;
         }
     }
-    if (result == 0 || (interval && interval < result))
-        return interval;
-    return result;
+    return effectiveInspectionInterval(result, interval);
 }
 
 void Warnings::initWarning(ListOfVariantMaps *map, const QString &uuid, const QString &name, const QString &description, int delay, bool enabled_only)

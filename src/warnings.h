@@ -28,6 +28,7 @@ class Warnings : public MTSqlQueryResultBase<QString>
 public:
     static QString predefinedUUID(int id);
     static bool isPredefined(const QString &uuid);
+    static bool isInspectionIntervalWarning(const QString &uuid);
 
     Warnings(bool CO2_equivalent = true, bool = false, QVariantMap = QVariantMap(), int = 0);
 
@@ -38,7 +39,7 @@ public:
     int warningConditionFunctionCount(const QString &uuid);
     QString warningConditionFunction(const QString &uuid, int i);
 
-    static void initWarnings(ListOfVariantMaps *, int, const QString &id = QString(), bool = false, bool = false, int = 0);
+    static void initWarnings(ListOfVariantMaps *, int, const QString &id = QString(), bool = false, bool = false, int = 0, bool adjusted_kg = false);
 
     static double minimumInspectionCO2EquivalentKg(bool hermetic) { return hermetic ? 10000.0 : 5000.0; }
     static int circuitInspectionInterval(const QString &refrigerant, double refrigerant_amount, bool CO2_equivalent, bool hermetic, bool leak_detector, int interval = 0);
@@ -55,6 +56,7 @@ protected:
     bool CO2_equivalent;
     bool enabled_only;
     int m_scope;
+    bool m_adjusted_kg;
     QMap<QString, QList<Expression> > conditions_value_ins;
     QMap<QString, QList<Expression> > conditions_value_nom;
     QMap<QString, QStringList> conditions_functions;
