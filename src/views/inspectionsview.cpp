@@ -161,7 +161,7 @@ QString InspectionsView::renderHTML(bool)
         if (inspections.at(i).value("file_count").toInt()) {
             out << "&nbsp;<a href=\"customer:" << customer_uuid << "/circuit:" << circuit_uuid
                 << "/" << (inspection_type == Inspection::Repair ? "repair:" : "inspection:") << uuid << "/images"
-                << "\"><img src=\"data:image/png;base64," << attachmentImage()
+                << "\"><img width=\"16\" height=\"16\" src=\"data:image/png;base64," << attachmentImage()
                 << "\" alt=\"" << tr("Images") << "\" style=\"vertical-align: bottom;\"></a>";
         }
         out << "</td>";
