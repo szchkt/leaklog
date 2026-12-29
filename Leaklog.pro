@@ -281,10 +281,10 @@ UI_DIR             = $$OUT_PWD/ui/include
 DEPENDPATH        += $$UI_DIR
 
 win32 {
+    # Keep qmake's per-configuration RCC_DIR so Debug and Release embed their own .qm files.
     RC_FILE        = rc/leaklog.rc
     OBJECTS_DIR    = build/win32
     MOC_DIR        = build/win32
-    RCC_DIR        = build/win32
 }
 
 win32-msvc {
