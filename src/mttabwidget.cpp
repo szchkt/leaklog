@@ -91,6 +91,8 @@ MTTabWidget::MTTabWidget(QWidget *parent): QTabWidget(parent)
 {
 #if defined(Q_OS_MACOS) && QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
     setTabBar(new MTSpacedTabBar(this));
+#elif defined(Q_OS_WIN)
+    tabBar()->setStyleSheet("QTabBar { background-color: palette(window); }");
 #endif
 }
 

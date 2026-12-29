@@ -175,7 +175,7 @@ void ViewTab::initializeNavigation()
 #else
     ui->trw_navigation->setItemDelegate(new NavigationItemDelegate(ui->trw_navigation));
     style += QString("QTreeWidget { background-color: white; }");
-    style += QString("QTreeWidget::item:selected { background-color: #CCE8FF;"
+    style += QString("QTreeWidget::item:selected { background-color: #CCE8FF; color: #000000;"
                                                   "border-color: transparent; border-style: solid; border-width: 1px; }");
     style += QString("QTreeWidget::item:!selected { background-color: white; }");
     style += QString("QTreeWidget::item:selected:disabled { background-color: #F7F7F7;"

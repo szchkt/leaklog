@@ -159,7 +159,9 @@ void ToolBarStack::initializeStyle()
     )";
 #endif
 #else
-    style += QString(".QWidget { background-color: #F0F0F0; color: white; border-color: #A0A0A0; border-style: solid; border-width: 0px 0px 1px 1px; }");
+    // Let the toolbar rows inherit the window palette instead of the form's white palette.
+    setPalette(QPalette());
+    style += QString(".QWidget { background-color: palette(window); border-color: #A0A0A0; border-style: solid; border-width: 0px 0px 1px 1px; }");
     style += QString("QToolButton { min-height: 16px; }");
 #endif
     setStyleSheet(style);
