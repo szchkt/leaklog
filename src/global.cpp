@@ -956,116 +956,116 @@ double Global::refrigerantGWP(const QString &refrigerant)
 {
     static QMap<QString, double> GWP;
     if (GWP.isEmpty()) {
-        GWP.insert("C4F8", 8700);
-        GWP.insert("FK-5-1-12", 1);
-        GWP.insert("PFC-1102", 4904);
-        GWP.insert("R11", 4600);
-        GWP.insert("R1150", 3);
-        GWP.insert("R12", 10600);
-        GWP.insert("R123", 120);
-        GWP.insert("R1233zd", 1);
-        GWP.insert("R1234yf", 0.501);
-        GWP.insert("R1234ze", 7);
-        GWP.insert("R124", 620);
-        GWP.insert("R125", 3500);
-        GWP.insert("R1270", 2);
-        GWP.insert("R13", 16200); // Regulation (EU) 2024/590, Annex I
-        GWP.insert("R1336mzz(E)", 17.9);
-        GWP.insert("R1336mzz(Z)", 2.08);
-        GWP.insert("R134", 1100);
-        GWP.insert("R134a", 1430);
-        GWP.insert("R141b", 700);
-        GWP.insert("R143", 353);
-        GWP.insert("R143a", 4470);
-        GWP.insert("R152", 53);
-        GWP.insert("R152a", 124);
-        GWP.insert("R161", 12);
-        GWP.insert("R170", 0.437);
-        GWP.insert("R22", 1700);
-        GWP.insert("R227ea", 3220);
-        GWP.insert("R23", 14800);
-        GWP.insert("R236cb", 1340);
-        GWP.insert("R236ea", 1370);
-        GWP.insert("R236fa", 9810);
-        GWP.insert("R245ca", 693);
-        GWP.insert("R245fa", 1030);
-        GWP.insert("R290", 3);
-        GWP.insert("R32", 675);
-        GWP.insert("R365mfc", 794);
-        GWP.insert("R401A", 1130);
-        GWP.insert("R401B", 1220);
-        GWP.insert("R401C", 900);
-        GWP.insert("R402A", 2690);
-        GWP.insert("R402B", 2310);
-        GWP.insert("R403A", 3000);
-        GWP.insert("R403B", 4310);
-        GWP.insert("R404A", 3922);
-        GWP.insert("R405A", 5160);
-        GWP.insert("R406", 1920);
-        GWP.insert("R407A", 2107);
-        GWP.insert("R407B", 2700);
-        GWP.insert("R407C", 1774);
-        GWP.insert("R407D", 1627);
-        GWP.insert("R407E", 1430);
-        GWP.insert("R407F", 1825);
-        GWP.insert("R407H", 1495);
-        GWP.insert("R408A", 3020);
-        GWP.insert("R409A", 1540);
-        GWP.insert("R409B", 1500);
-        GWP.insert("R41", 92);
-        GWP.insert("R410A", 2088);
-        GWP.insert("R410B", 2120);
-        GWP.insert("R413A", 1920);
-        GWP.insert("R414A", 1140);
-        GWP.insert("R414B", 1320);
-        GWP.insert("R416A", 1010);
-        GWP.insert("R417A", 2346);
-        GWP.insert("R419A", 2967);
-        GWP.insert("R420A", 1430);
-        GWP.insert("R421A", 2520);
-        GWP.insert("R421B", 3090);
-        GWP.insert("R422A", 3143);
-        GWP.insert("R422B", 2420);
-        GWP.insert("R422C", 2980);
-        GWP.insert("R422D", 2729);
-        GWP.insert("R423A", 2280);
-        GWP.insert("R424A", 2440);
-        GWP.insert("R425A", 1430);
-        GWP.insert("R426A", 1508);
-        GWP.insert("R427A", 2138);
-        GWP.insert("R428A", 3607);
-        GWP.insert("R434A", 3245);
-        GWP.insert("R437A", 1805);
-        GWP.insert("R438", 2265);
-        GWP.insert("R438A", 2265);
-        GWP.insert("R442A", 1888);
-        GWP.insert("R448A", 1273);
-        GWP.insert("R449A", 1397);
-        GWP.insert("R450A", 547);
-        GWP.insert("R452A", 2141);
-        GWP.insert("R452B", 698);
-        GWP.insert("R454A", 237);
-        GWP.insert("R454B", 466);
-        GWP.insert("R454C", 148);
-        GWP.insert("R455A", 146);
-        GWP.insert("R474A", 1); // Rounded GWP100 in the German Environment Agency's EU 2024/573 table
-        GWP.insert("R50", 27.9);
-        GWP.insert("R500", 7850);
-        GWP.insert("R501", 3920);
-        GWP.insert("R502", 4510);
-        GWP.insert("R503", 13200);
-        GWP.insert("R507", 3985);
-        GWP.insert("R508A", 13214);
-        GWP.insert("R508B", 13396);
-        GWP.insert("R513A", 631);
-        GWP.insert("R514A", 2);
-        GWP.insert("R515B", 288);
-        GWP.insert("R600a", 4);
-        GWP.insert("R601a", 1);
-        GWP.insert("R717", 0);
-        GWP.insert("R723", 8);
-        GWP.insert("R744", 1);
-        GWP.insert("SF6", 22800);
+        GWP.insert("C4F8", 10200); // EU 2024/573, Annex I, Section 2 (assumed cyclic C4F8, PFC-c-318)
+        GWP.insert("FK-5-1-12", 0.114); // EU 2024/573, Annex III, Section 1 (perfluoro(2-methyl-3-pentanone))
+        GWP.insert("PFC-1102", 4904); // Legacy Leaklog value, refrigerant charge and source unverified
+        GWP.insert("R11", 5560); // EU 2024/590, Annex I, Group I
+        GWP.insert("R1150", 4); // EU 2024/573, Annex VI
+        GWP.insert("R12", 11200); // EU 2024/590, Annex I, Group I
+        GWP.insert("R123", 90.4); // EU 2024/590, Annex I, Group VIII
+        GWP.insert("R1233zd", 3.88); // EU 2024/573, Annex II, Section 1
+        GWP.insert("R1234yf", 0.501); // EU 2024/573, Annex II, Section 1
+        GWP.insert("R1234ze", 1.37); // EU 2024/573, Annex II, Section 1
+        GWP.insert("R124", 597); // EU 2024/590, Annex I, Group VIII
+        GWP.insert("R125", 3500); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R1270", 0); // EU 2024/573, Annex VI
+        GWP.insert("R13", 16200); // EU 2024/590, Annex I, Group II
+        GWP.insert("R1336mzz(E)", 17.9); // EU 2024/573, Annex II, Section 1
+        GWP.insert("R1336mzz(Z)", 2.08); // EU 2024/573, Annex II, Section 1
+        GWP.insert("R134", 1100); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R134a", 1430); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R141b", 860); // EU 2024/590, Annex I, Group VIII
+        GWP.insert("R143", 353); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R143a", 4470); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R152", 53); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R152a", 124); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R161", 12); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R170", 0.437); // EU 2024/573, Annex VI
+        GWP.insert("R22", 1960); // EU 2024/590, Annex I, Group VIII
+        GWP.insert("R227ea", 3220); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R23", 14800); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R236cb", 1340); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R236ea", 1370); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R236fa", 9810); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R245ca", 693); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R245fa", 1030); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R290", 0.02); // EU 2024/573, Annex VI
+        GWP.insert("R32", 675); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R365mfc", 794); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R401A", 1130); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R401B", 1220); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R401C", 900); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R402A", 2690); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R402B", 2310); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R403A", 3000); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R403B", 4310); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R404A", 3922); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-404A, rounded)
+        GWP.insert("R405A", 5160); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R406", 1920); // EN 378-1:2008+A2:2012, Table E.2 (legacy R-406A)
+        GWP.insert("R407A", 2107); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-407A, rounded)
+        GWP.insert("R407B", 2804); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-407B, rounded)
+        GWP.insert("R407C", 1774); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-407C, rounded)
+        GWP.insert("R407D", 1627); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-407D, rounded)
+        GWP.insert("R407E", 1552); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-407E, rounded)
+        GWP.insert("R407F", 1825); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-407F, rounded)
+        GWP.insert("R407H", 1495); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-407H, rounded)
+        GWP.insert("R408A", 3020); // EN 378-1:2008/prA1:2008, Table E.2 (legacy)
+        GWP.insert("R409A", 1540); // EN 378-1:2008/prA1:2008, Table E.2 (legacy)
+        GWP.insert("R409B", 1500); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R41", 92); // EU 2024/573, Annex I, Section 1
+        GWP.insert("R410A", 2088); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-410A, rounded)
+        GWP.insert("R410B", 2229); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-410B, rounded)
+        GWP.insert("R413A", 2095); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-413A, rounded)
+        GWP.insert("R414A", 1440); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R414B", 1320); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R416A", 1010); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R417A", 2346); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-417A, rounded)
+        GWP.insert("R419A", 2967); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-419A, rounded)
+        GWP.insert("R420A", 1430); // EN 378-1:2008+A2:2012, Table E.2 (legacy)
+        GWP.insert("R421A", 2631); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-421A, rounded)
+        GWP.insert("R421B", 3190); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-421B, rounded)
+        GWP.insert("R422A", 3143); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-422A, rounded)
+        GWP.insert("R422B", 2526); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-422B, rounded)
+        GWP.insert("R422C", 3085); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-422C, rounded)
+        GWP.insert("R422D", 2729); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-422D, rounded)
+        GWP.insert("R423A", 2280); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-423A, rounded)
+        GWP.insert("R424A", 2440); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-424A, rounded)
+        GWP.insert("R425A", 1505); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-425A, rounded)
+        GWP.insert("R426A", 1508); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-426A, rounded)
+        GWP.insert("R427A", 2138); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-427A, rounded)
+        GWP.insert("R428A", 3607); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-428A, rounded)
+        GWP.insert("R434A", 3245); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-434A, rounded)
+        GWP.insert("R437A", 1805); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-437A, rounded)
+        GWP.insert("R438", 2264); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-438A, rounded)
+        GWP.insert("R438A", 2264); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-438A, rounded)
+        GWP.insert("R442A", 1888); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-442A, rounded)
+        GWP.insert("R448A", 1386); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-448A, rounded)
+        GWP.insert("R449A", 1396); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-449A, rounded)
+        GWP.insert("R450A", 601); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-450A, rounded)
+        GWP.insert("R452A", 2139); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-452A, rounded)
+        GWP.insert("R452B", 697); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-452B, rounded)
+        GWP.insert("R454A", 237); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-454A, rounded)
+        GWP.insert("R454B", 465); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-454B, rounded)
+        GWP.insert("R454C", 146); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-454C, rounded)
+        GWP.insert("R455A", 146); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-455A, rounded)
+        GWP.insert("R474A", 1); // German Environment Agency, GWP table 4 (Dec 2026), EU 2024/573 column
+        GWP.insert("R50", 27.9); // EU 2024/573, Annex VI (methane)
+        GWP.insert("R500", 7850); // EN 378-1:2008+A2:2012, Table E.3 (legacy)
+        GWP.insert("R501", 3920); // EN 378-1:2008+A2:2012, Table E.3 (legacy)
+        GWP.insert("R502", 4510); // EN 378-1:2008+A2:2012, Table E.3 (legacy)
+        GWP.insert("R503", 13200); // EN 378-1:2008+A2:2012, Table E.3 (legacy)
+        GWP.insert("R507", 3985); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-507A, rounded)
+        GWP.insert("R508A", 13336); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-508A, rounded)
+        GWP.insert("R508B", 13504); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-508B, rounded)
+        GWP.insert("R513A", 629); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-513A, rounded)
+        GWP.insert("R514A", 2); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-514A, rounded)
+        GWP.insert("R515B", 288); // EU 2024/573, Annex VI calculation (ASHRAE 34 R-515B, rounded)
+        GWP.insert("R600a", 0); // EU 2024/573, Annex VI
+        GWP.insert("R601a", 0); // EU 2024/573, Annex VI
+        GWP.insert("R717", 0); // EU 2024/573, Annex VI
+        GWP.insert("R723", 0.4); // EU 2024/573, Annex VI calculation (UBA R-723, 60% ammonia and 40% dimethyl ether)
+        GWP.insert("R744", 1); // EU 2024/573, Article 3(1) (CO2 reference gas)
+        GWP.insert("SF6", 24300); // EU 2024/573, Annex I, Section 3
     }
 
     double value = GWP.value(refrigerant, -1);
